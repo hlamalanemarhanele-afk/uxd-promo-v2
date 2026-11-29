@@ -1,187 +1,397 @@
-/* ===== UluntuXD Theme Variables ===== */
+/* =============================================================
+   1. Variables and base
+   I keep the red "metal" gradients here so every piece uses the same colours.
+   ============================================================= */
 :root {
-  --bg-primary: #0d0d10;
-  --bg-surface: #17171d;
-  --text-primary: #ffffff;
-  --text-muted: #c8c8d0;
-  --accent-orange: #ff5722;
-  --accent-red: #c62828;
-  --border-subtle: #2b2b36;
-  --max-width: 1120px;
+    /* dark red -> bright red -> dark red, running left to right */
+    --metal-x: linear-gradient(90deg, #650004 10%, #a60002 35%, #f00 60%, #a60002 86%, #7a0003 100%);
+    /* the same gradient running top to bottom (used on the tape strips and ribbons) */
+    --metal-y: linear-gradient(180deg, #650004 10%, #a60002 35%, #f00 60%, #a60002 86%, #7a0003 100%);
+    /* bright red at the top fading to dark red (used on red buttons and outlines) */
+    --red-y: linear-gradient(180deg, #d51522 11%, #530a09 67%);
+    --gold: #fedb8c;
+    --pink: #ff0095;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+* { box-sizing: border-box; }
+
+html, body { margin: 0; background: #050000; }
+
+/* Dark red glow behind the phone-style page, so wide screens do not look empty */
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(60% 40% at 12% 8%, rgba(213, 21, 34, .32), transparent 70%),
+        radial-gradient(55% 45% at 88% 92%, rgba(101, 0, 4, .45), transparent 70%),
+        #050000;
+    background-attachment: fixed;
 }
 
 body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+    font-family: 'Sofia Sans Extra Condensed', sans-serif;
+    color: #fff;
 }
 
-.container {
-  width: min(100% - 2rem, var(--max-width));
-  margin-inline: auto;
+/* =============================================================
+   2. The 393px canvas
+   .stage gets its size from script.js (scaled to the phone width)
+   ============================================================= */
+.stage { position: relative; margin: 0 auto; overflow: hidden; }
+
+.page {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 393px;
+    height: 6198px;
+    overflow: hidden;           /* Figma frame has "clip content" on */
+    background: #000;
+    transform-origin: 0 0;
 }
 
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  background: var(--accent-orange);
-  color: #0d0d10;
-  font-weight: 700;
-  padding: 0.6rem 1rem;
-  border-radius: 6px;
+/* every piece on the canvas is placed with left / top in px */
+.page > *,
+.abs, .t, .btn, .pill, .num, .ph, .card, .bigcard, .prize, .gift, .knob, .hub, .spin, .picker {
+    position: absolute;
 }
 
-.skip-link:focus {
-  left: 1rem;
-  top: 1rem;
-  z-index: 1000;
+/* =============================================================
+   3. Text
+   ============================================================= */
+.t {
+    margin: 0;
+    line-height: normal;        /* Figma "auto" line height */
+    white-space: pre;           /* keeps the line breaks I typed */
+    letter-spacing: .05em;
+    font-size: 12px;
+}
+.t.w { white-space: pre-line; } /* box has a fixed width, so the text wraps */
+.t.b { font-weight: 700; }
+
+/* words with the red gradient: the gradient sits behind the whole text box,
+   only the .hl words let it show through (same as the Figma text fill) */
+.mx { background: var(--metal-x); -webkit-background-clip: text; background-clip: text; }
+.rg { background: var(--red-y);   -webkit-background-clip: text; background-clip: text; }
+.hl { font-style: inherit; -webkit-text-fill-color: transparent; color: transparent; }
+.pk { font-style: inherit; color: var(--pink); }
+
+.head text { font-family: 'Bebas Neue', Impact, sans-serif; }
+.head { overflow: visible; pointer-events: none; }
+
+.dot { border-radius: 50%; display: block; }
+
+.anchor { position: absolute; left: 0; width: 1px; height: 1px; }
+
+/* =============================================================
+   4. Red glow (two blurred circles)
+   ============================================================= */
+.glow { position: absolute; pointer-events: none; }
+.glow b, .gcirc { position: absolute; border-radius: 50%; }
+.glow b {
+    background: linear-gradient(180deg, #d51522 11%, #530a09 67%);
+    filter: blur(var(--b, 50px));
+}
+.glow.half b { opacity: .5; }
+.glow.gold b { background: var(--gold); opacity: .5; }
+.gcirc { background: var(--gold); opacity: .5; filter: blur(50px); pointer-events: none; }
+
+/* =============================================================
+   5. Buttons
+   ============================================================= */
+.btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+    line-height: 1;
+    letter-spacing: 0;
+}
+.btn span { position: relative; }
+
+.btn.red   { background: var(--red-y); }
+.btn.metal { background: var(--metal-x); }
+.btn.gold  { background: var(--gold); color: #000; font-weight: 600; }
+.btn.pink  { background: var(--pink); color: #000; font-weight: 600; }
+.btn.pinko { color: var(--pink); font-weight: 600; box-shadow: inset 0 0 0 .68px var(--pink); }
+
+/* outline buttons: a gradient ring that sits inside the edge */
+.ghostr { --g: var(--red-y); }
+.ghostm { --g: var(--metal-x); }
+.ring   { --g: var(--metal-x); }
+.ghostr::before, .ghostm::before, .ring::before, .bigcard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: var(--sw, 1.44px);
+    background: var(--g, var(--metal-x));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
 }
 
-.site-header {
-  border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
+/* small tag pills ("Beyond your career", "Trending", "Popular") */
+.pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgba(255, 0, 0, .25);
+    box-shadow: inset 0 0 0 .41px #f00;
+    color: #f00;
+    letter-spacing: .05em;
+    white-space: nowrap;
+}
+.pill.m { background: var(--metal-x); box-shadow: none; color: #fff; }
+
+/* =============================================================
+   6. Image placeholders
+   The dashed box shows the file name. When the image file exists in
+   assets/ it covers the box (onload in the HTML adds .has-img).
+   ============================================================= */
+.ph {
+    overflow: hidden;
+    background: repeating-linear-gradient(45deg, #1b1b1b 0 8px, #242424 8px 16px);
+    outline: 1px dashed rgba(255, 59, 77, .6);
+    outline-offset: -1px;
+}
+.ph::before {
+    content: attr(data-label);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    text-align: center;
+    font: 600 9px/1.2 'Roboto Mono', monospace;
+    color: #ff8a94;
+    word-break: break-all;
+}
+.ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph.has-img {
+    background: none;
+    outline: none;
+    mix-blend-mode: var(--bm, normal);   /* blend mode from Figma */
+    opacity: var(--io, 1);               /* layer opacity from Figma */
+    /* I removed the blur on purpose: the photos stay sharp. To bring blur back, add: filter: blur(var(--bl, 0px)); */
+}
+.ph.has-img::before { display: none; }
+
+/* =============================================================
+   7. Navigation and ticker
+   ============================================================= */
+.nav { display: flex; gap: 26.92px; }
+.nav a {
+    display: block;
+    height: 10px;
+    line-height: 10px;
+    color: #fff;
+    text-decoration: none;
+    font-family: 'Khula', sans-serif;
+    font-weight: 600;
+    font-size: 6.46px;
+    letter-spacing: .2em;
+}
+.nav a:nth-child(1) { width: 37px; }
+.nav a:nth-child(2) { width: 45px; }
+.nav a:nth-child(3) { width: 18px; }
+.nav a:nth-child(4) { width: 24px; }
+
+.ticker { overflow: hidden; background: var(--gold); }
+.tk-run { display: flex; width: max-content; animation: tk 14s linear infinite; }
+.tk-u { position: relative; flex: none; width: 400.94px; height: 25.06px; }
+.tk-t {
+    position: absolute;
+    top: 7.3px;
+    font: 700 7.8px/10px 'Roboto Mono', monospace;
+    color: #000;
+    white-space: nowrap;
+}
+.tk-ring {
+    position: absolute;
+    left: 149.24px; top: 3.11px;
+    width: 53.27px; height: 21.99px;
+    border: 1.39px solid #fff5f5;
+    border-radius: 50%;
+    transform: rotate(-3.95deg);
+}
+.tk-dot { position: absolute; left: 208.27px; top: 11.14px; width: 2.78px; height: 2.78px; border-radius: 50%; background: #100f0f; }
+@keyframes tk { to { transform: translateX(-400.94px); } }
+
+/* =============================================================
+   8. Red tape strips between sections
+   ============================================================= */
+.tape {
+    position: absolute;
+    width: 673.9px;
+    height: 21.27px;
+    transform-origin: 0 0;
+    background: var(--metal-y);
+}
+.tape::after {                                  /* the black holes along the tape */
+    content: "";
+    position: absolute;
+    left: 18px; top: 8.8px;
+    width: 637.6px; height: 3.91px;
+    background: radial-gradient(ellipse 2.45px 1.96px at 2.45px 1.96px, #000 96%, transparent 100%) 0 0 / 8.98px 3.91px repeat-x;
 }
 
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 0;
-  flex-wrap: wrap;
+/* =============================================================
+   9. Programme cards (horizontal scroll)
+   ============================================================= */
+.scroller {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+}
+.scroller::-webkit-scrollbar { display: none; }
+.sc-in { position: relative; }
+
+.card, .bigcard { background: #171717; overflow: hidden; scroll-snap-align: start; }
+.card::after {                                  /* thin red outline inside the card */
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 var(--sw, .73px) #ff000a;
+    pointer-events: none;
+}
+.bigcard { --g: var(--metal-x); }
+.num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--metal-x);
+    font-style: normal;
+    letter-spacing: .05em;
+}
+.h2 { font-weight: 700; font-style: italic; letter-spacing: 0; }
+
+/* =============================================================
+   10. Referral lanyard card (swings left and right like in Figma)
+   ============================================================= */
+.lanyard { transform-origin: 50% 50%; animation: sway 2s infinite; }
+.strap { background: var(--metal-x); }
+@keyframes sway {
+    0%   { transform: rotate(-2deg); animation-timing-function: ease-out; }
+    25%  { transform: rotate(0deg);  animation-timing-function: ease-out; }
+    50%  { transform: rotate(2deg);  animation-timing-function: linear; }
+    100% { transform: rotate(2deg); }
 }
 
-.brand {
-  color: var(--text-primary);
-  font-size: 1.25rem;
-  font-weight: 800;
-  text-decoration: none;
+/* =============================================================
+   11. Prize wheel
+   ============================================================= */
+.disc { width: 276px; height: 276px; z-index: 54; transition: transform 4.5s cubic-bezier(.12, .7, .1, 1); }
+.disc svg { position: absolute; left: 0; top: 0; }
+.prize { font-size: 11.09px; line-height: 150%; letter-spacing: .04em; text-align: center; opacity: .84; white-space: pre; }
+.gift { width: 33px; height: 33px; }
+
+.knob {
+    border-radius: 50%;
+    background: linear-gradient(#fcfde8, #fcc072);
+    box-shadow: 0 0 4.29px -2.93px rgba(0, 0, 0, .42);
+}
+.knob::after {
+    content: "";
+    position: absolute;
+    inset: .7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #fcfffa 24%, var(--gold) 100%);
+}
+.hub { border-radius: 50%; background: linear-gradient(180deg, #080000, #d51522); }
+.spin {
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(#ffbf67, #ffad51);
+    box-shadow:
+        inset 0 -7.66px 7.6px rgba(141, 79, 5, .7),
+        inset 0 3.73px 2.98px #fff,
+        inset 0 -.53px 2.77px #fff,
+        0 0 4.8px 1.09px rgba(0, 0, 0, .25),
+        0 1.06px 2.69px rgba(0, 0, 0, .37);
+    color: #2a2a2a;
+    font: 400 19.53px/29px 'Sofia Sans Extra Condensed', sans-serif;
+    cursor: pointer;
+}
+.picker { filter: drop-shadow(-1.2px 3.9px 2px rgba(0, 0, 0, .4)); }
+.result { margin: 0; text-align: center; font-size: 14px; letter-spacing: .05em; color: var(--gold); min-height: 20px; pointer-events: none; }
+
+/* =============================================================
+   12. Limited time offer
+   ============================================================= */
+.offer { overflow: hidden; background: var(--metal-x); }
+.offer .t { color: #fff; }
+.timerbox {
+    position: absolute;
+    border-radius: 10px;
+    background: #1f1f1f;
+    box-shadow: inset 0 0 0 1px var(--gold), 0 2px 20px var(--gold);
+}
+.tb {
+    position: absolute;
+    width: 46px;
+    height: 56px;
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px var(--gold);
+    text-align: center;
+}
+.tb b { display: block; height: 40px; font-weight: 400; font-size: 39.27px; line-height: 39.27px; letter-spacing: .01em; }
+.tb span { display: block; font-size: 13.5px; line-height: 16px; }
+
+/* =============================================================
+   13. Business match receipt
+   ============================================================= */
+.receipt { position: absolute; }
+.rbody { position: absolute; left: 0; top: 0; width: 164.5px; height: 220.7px; background: #d9d9d9; }
+.rrow, .rtxt, .rdash, .barcode { position: absolute; mix-blend-mode: hard-light; color: #212121; }
+.rrow { width: 143.11px; display: flex; justify-content: space-between; font-size: 5.32px; line-height: 5px; text-transform: uppercase; white-space: nowrap; }
+.rrow.tot { font-size: 7.98px; line-height: 8px; }
+.rdash { width: 143.11px; height: .53px; background: repeating-linear-gradient(90deg, #212121 0 2.66px, transparent 2.66px 5.32px); }
+.rtxt { text-align: center; font: 400 5.32px/5.32px 'Bebas Neue', sans-serif; text-transform: uppercase; white-space: pre; }
+.rtxt.big { font-size: 10.64px; line-height: 10.64px; }
+.barcode line { stroke: #212121; }
+
+/* =============================================================
+   14. Women in tech card
+   ============================================================= */
+.feat { background: #070c10; border-radius: 10px; overflow: hidden; }
+.feat .t { font-size: 12px; }
+.vl { position: absolute; width: 1px; height: 34px; background: #fff; }
+
+/* =============================================================
+   15. Desktop, laptop and tablet screens
+   script.js picks the page scale for each screen size.
+   Here I only add the look around the page.
+   ============================================================= */
+@media (min-width: 601px) and (max-width: 899px) {
+    body { padding: 28px 0; }
+
+    .stage {
+        border-radius: 18px;
+        box-shadow:
+            0 0 0 1px rgba(255, 255, 255, .07),
+            0 0 140px rgba(213, 21, 34, .28),
+            0 30px 80px rgba(0, 0, 0, .6);
+    }
 }
 
-.nav-list {
-  display: flex;
-  gap: 1.25rem;
-  list-style: none;
+/* Mouse users: buttons react on hover, and the card rows can be dragged */
+.btn { cursor: pointer; transition: filter .2s ease; }
+
+@media (hover: hover) {
+    .btn:hover { filter: brightness(1.18); }
 }
 
-.nav-list a {
-  color: var(--text-muted);
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.nav-list a:hover,
-.nav-list a:focus-visible,
-.nav-list a[aria-current="page"] {
-  color: var(--accent-orange);
-}
-
-.hero {
-  padding: 4.5rem 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.eyebrow {
-  color: var(--accent-orange);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 0.75rem;
-}
-
-.hero h1 {
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  line-height: 1.15;
-  margin-bottom: 1rem;
-}
-
-.hero-copy {
-  color: var(--text-muted);
-  max-width: 60ch;
-  font-size: 1.1rem;
-}
-
-.site-footer {
-  padding: 2rem 0;
-  color: var(--text-muted);
-  font-size: 0.95rem;
-}
-
-.pathways {
-  padding: 4rem 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.section-title {
-  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
-  margin-bottom: 1.75rem;
-}
-
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1.5rem;
-}
-
-.card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 1.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.card h3 {
-  font-size: 1.25rem;
-  color: var(--text-primary);
-}
-
-.card p {
-  color: var(--text-muted);
-}
-
-.btn-accent {
-  display: inline-block;
-  align-self: flex-start;
-  margin-top: auto;
-  background-color: var(--accent-orange);
-  color: var(--bg-primary);
-  font-weight: 700;
-  text-decoration: none;
-  padding: 0.65rem 1.2rem;
-  border-radius: 8px;
-}
-
-.btn-accent:hover,
-.btn-accent:focus-visible {
-  background-color: var(--accent-red);
-  color: var(--text-primary);
-}
-
-.cta-banner {
-  padding: 4rem 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.cta-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
-.cta-inner p {
-  color: var(--text-muted);
-  max-width: 55ch;
-}
+.scroller { cursor: grab; user-select: none; -webkit-user-select: none; }
+.scroller.dragging { cursor: grabbing; scroll-snap-type: none; }
+.scroller img { -webkit-user-drag: none; }
